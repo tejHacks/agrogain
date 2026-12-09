@@ -47,7 +47,8 @@ export default function Home() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={st.page}>
+      {/* Keyed by who is using the app: a role switch shrinks this page, and Android would keep the old scroll offset past its end. */}
+      <ScrollView key={actor?.id ?? 'owner'} contentContainerStyle={st.page}>
         <Pressable onPress={() => router.push('/more')} style={st.header}>
           <View style={{ flex: 1 }}>
             <Muted>{business?.type} · {business?.state}</Muted>

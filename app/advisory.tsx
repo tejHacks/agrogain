@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { StatePicker } from '@/components/StatePicker';
 import { Badge, Button, Card, Chip, Muted, Row, Section } from '@/components/ui';
-import { C, R } from '@/constants/theme';
+import { C } from '@/constants/theme';
 import { buildRoadmap, getGuide, guides, suggestPlantDate, zoneOf, zones } from '@/data/advisory';
 import { longDate, shortDate } from '@/lib/format';
 import { useActiveBusiness, useMine } from '@/lib/hooks';
