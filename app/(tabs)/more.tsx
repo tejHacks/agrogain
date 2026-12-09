@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Badge, Card, Muted, Row, Section, Title, type IconName } from '@/components/ui';
+import { Badge, Card, Muted, Section, Title, type IconName } from '@/components/ui';
 import { C, R } from '@/constants/theme';
 import { useActor, useMine } from '@/lib/hooks';
 import { actAs, switchBusiness, useCan, useStore } from '@/lib/store';
@@ -14,6 +14,7 @@ export default function More() {
   const staff = useMine('staff');
   const actor = useActor();
   const canStaff = useCan('staff');
+  const canFarm = useCan('farm');
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.bg }}>
@@ -66,7 +67,7 @@ export default function More() {
 
         {canStaff && <Link icon="people" label="Manage staff and permissions" onPress={() => router.push('/staff')} />}
         <Link icon="map" label="Crop advisory" onPress={() => router.push('/advisory')} />
-        <Link icon="scan" label="Crop doctor" onPress={() => router.push('/doctor')} />
+        {canFarm && <Link icon="scan" label="Crop doctor" onPress={() => router.push('/doctor')} />}
 
         <Card style={{ backgroundColor: C.surface2, borderColor: C.surface2, gap: 6 }}>
           <Text style={{ color: C.text, fontWeight: '700' }}>Your data</Text>

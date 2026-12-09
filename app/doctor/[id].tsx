@@ -17,6 +17,7 @@ export default function DiagnosisScreen() {
   const tasks = useMine('tasks');
   const d = diagnoses.find((x) => x.id === id);
   const [added, setAdded] = useState(false);
+  const [today] = useState(() => Date.now());
   if (!d) return <Muted style={{ padding: 20 }}>This check was not found.</Muted>;
 
   const crop = crops.find((c) => c.id === d.crop)!;
@@ -72,7 +73,7 @@ export default function DiagnosisScreen() {
               <Row key={i} style={st.planRow}>
                 <Text style={st.day}>{p.day === 0 ? 'Today' : `Day ${p.day}`}</Text>
                 <Text style={[st.body, { flex: 1 }]}>{p.task}</Text>
-                <Muted style={{ fontSize: 12 }}>{shortDate(new Date(Date.now() + p.day * 86_400_000))}</Muted>
+                <Muted style={{ fontSize: 12 }}>{shortDate(new Date(today + p.day * 86_400_000))}</Muted>
               </Row>
             ))}
           </Card>

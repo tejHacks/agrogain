@@ -23,7 +23,9 @@ export default function ProductScreen() {
   const [editing, setEditing] = useState(isNew);
 
   if (editing) return <ProductForm id={isNew ? undefined : id} onDone={() => (isNew ? router.back() : setEditing(false))} />;
-  const p = existing!;
+  // Just deleted: the screen is on its way out.
+  if (!existing) return null;
+  const p = existing;
   const history = movements.filter((m) => m.productId === p.id).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 15);
   const low = p.qty <= p.reorder;
 

@@ -12,17 +12,26 @@ import { recordSale } from '@/lib/store';
 
 export default function NewSale() {
   const products = useMine('products');
-  const [qty, setQty] = useState<Record<string, number>>({});
+  /** What the seller typed per product, kept as text so decimals like "2.5" can be entered. */
+  const [qtyText, setQtyText] = useState<Record<string, string>>({});
   const [customer, setCustomer] = useState('');
   const [q, setQ] = useState('');
 
   const list = products.filter((p) => p.name.toLowerCase().includes(q.toLowerCase())).sort((a, b) => a.name.localeCompare(b.name));
-  const lines = Object.entries(qty).filter(([, n]) => n > 0);
+  const qtyOf = (id: string) => {
+    const p = products.find((x) => x.id === id);
+    const n = parseFloat(qtyText[id] ?? '') || 0;
+    return p ? Math.max(0, Math.min(p.qty, n)) : 0;
+  };
+  const lines = Object.keys(qtyText)
+    .map((id) => [id, qtyOf(id)] as const)
+    .filter(([, n]) => n > 0);
   const total = lines.reduce((t, [id, n]) => t + n * (products.find((p) => p.id === id)?.price ?? 0), 0);
 
   const bump = (id: string, d: number) => {
     const p = products.find((x) => x.id === id)!;
-    setQty((cur) => ({ ...cur, [id]: Math.min(p.qty, Math.max(0, (cur[id] ?? 0) + d)) }));
+    const next = Math.min(p.qty, Math.max(0, Math.round((qtyOf(id) + d) * 1000) / 1000));
+    setQtyText((cur) => ({ ...cur, [id]: next ? String(next) : '' }));
   };
 
   const save = () => {
@@ -50,7 +59,7 @@ export default function NewSale() {
           }
           ListEmptyComponent={<Empty icon="cube-outline" title="No products" text="Add products in Stock before recording sales." />}
           renderItem={({ item: p }) => {
-            const n = qty[p.id] ?? 0;
+            const n = qtyOf(p.id);
             const out = p.qty <= 0;
             return (
               <View style={[st.row, n > 0 && { borderColor: C.green }]}>
@@ -65,10 +74,11 @@ export default function NewSale() {
                     <Ionicons name="remove" size={18} color={C.green} />
                   </Pressable>
                   <TextInput
-                    value={n ? String(n) : ''}
+                    value={qtyText[p.id] ?? ''}
                     onChangeText={(t) => {
-                      const v = Math.max(0, Math.min(p.qty, Number(t.replace(/[^0-9.]/g, '')) || 0));
-                      setQty((cur) => ({ ...cur, [p.id]: v }));
+                      let v = t.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');
+                      if ((parseFloat(v) || 0) > p.qty) v = String(p.qty);
+                      setQtyText((cur) => ({ ...cur, [p.id]: v }));
                     }}
                     placeholder="0"
                     placeholderTextColor={C.faint}
